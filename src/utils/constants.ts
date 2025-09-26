@@ -9,6 +9,7 @@ export const SWIPE_THRESHOLD = 0.5;
 export const STAGGER_DELAY = 50;
 
 export const STORAGE_KEY = '@TaskManagerApp:tasks';
+export const SAMPLE_DATA_KEY = '@TaskManagerApp:sampleDataAdded';
 
 export const HAPTIC_FEEDBACK = {
   LIGHT: 'light',
