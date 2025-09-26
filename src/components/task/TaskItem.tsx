@@ -117,10 +117,13 @@ const TaskItem: React.FC<TaskItemProps> = ({
     return {
       opacity: taskOpacity.value * opacity.value,
       height: itemHeight.value === 0 ? 0 : undefined,
-      transform: [
-        { translateX: translateX.value },
-        { scale: itemScale.value },
-      ],
+      transform: [{ scale: itemScale.value }],
+    };
+  });
+
+  const taskContentAnimatedStyle = useAnimatedStyle(() => {
+    return {
+      transform: [{ translateX: translateX.value }],
     };
   });
 
@@ -134,13 +137,13 @@ const TaskItem: React.FC<TaskItemProps> = ({
   const deleteBackgroundStyle = useAnimatedStyle(() => {
     const deleteOpacity = interpolate(
       translateX.value,
-      [-200, -100, 0],
-      [1, 0.5, 0]
+      [-80, -20, 0],
+      [1, 0.8, 0]
     );
     const deleteScale = interpolate(
       translateX.value,
-      [-200, -100, 0],
-      [1.2, 1, 0.8]
+      [-80, -20, 0],
+      [1, 1, 0.8]
     );
     return {
       opacity: deleteOpacity,
@@ -149,19 +152,20 @@ const TaskItem: React.FC<TaskItemProps> = ({
   });
 
   return (
-    <GestureDetector gesture={gesture}>
-      <Animated.View style={[styles.container, containerAnimatedStyle]}>
-        <Animated.View
-          style={[styles.deleteBackground, deleteBackgroundStyle]}
-        >
-          <Ionicons name="trash" size={24} color="white" />
-        </Animated.View>
+    <Animated.View style={[styles.container, containerAnimatedStyle]}>
+      <Animated.View
+        style={[styles.deleteBackground, deleteBackgroundStyle]}
+      >
+        <Ionicons name="trash" size={24} color="white" />
+      </Animated.View>
 
+      <GestureDetector gesture={gesture}>
         <AnimatedPressable
           onPress={() => onPress(task)}
           style={[
             styles.taskContent,
             task.completed && styles.completedTask,
+            taskContentAnimatedStyle,
           ]}
         >
           <Pressable onPress={handleToggle} style={styles.checkbox}>
@@ -242,8 +246,8 @@ const TaskItem: React.FC<TaskItemProps> = ({
             </View>
           </View>
         </AnimatedPressable>
-      </Animated.View>
-    </GestureDetector>
+      </GestureDetector>
+    </Animated.View>
   );
 };
 
@@ -253,17 +257,21 @@ const styles = StyleSheet.create({
     marginVertical: theme.spacing.xs,
     borderRadius: theme.borderRadius.lg,
     minHeight: ITEM_HEIGHT,
+    position: 'relative',
+    overflow: 'hidden',
   },
   deleteBackground: {
     position: 'absolute',
     right: 0,
     top: 0,
     bottom: 0,
-    width: 100,
+    left: 0,
     backgroundColor: theme.colors.danger,
     borderRadius: theme.borderRadius.lg,
-    justifyContent: 'center',
+    justifyContent: 'flex-end',
     alignItems: 'center',
+    flexDirection: 'row',
+    paddingRight: theme.spacing.lg,
   },
   taskContent: {
     flexDirection: 'row',
