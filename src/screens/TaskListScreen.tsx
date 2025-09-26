@@ -6,15 +6,14 @@ import {
   FlatList,
   RefreshControl,
   TouchableOpacity,
-  SafeAreaView,
   StatusBar,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withSpring,
   FadeIn,
-  Layout,
 } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
@@ -25,8 +24,9 @@ import { theme } from '../styles/theme';
 import { useTaskManager } from '../hooks/useTaskManager';
 import TaskItem from '../components/task/TaskItem';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import AnimatedFAB from '../components/common/AnimatedFAB';
+import CustomRefreshControl from '../components/common/CustomRefreshControl';
 import AddTaskModal from './AddTaskModal';
-import { ITEM_HEIGHT } from '../utils/constants';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'TaskList'>;
 
@@ -61,7 +61,7 @@ const TaskListScreen: React.FC = () => {
   }, [loadTasks]);
 
   const handleTaskPress = (task: Task) => {
-    navigation.navigate('TaskDetail', { task });
+    navigation.navigate('TaskDetail', { taskId: task.id });
   };
 
   const handleAddTask = async (taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) => {
@@ -129,11 +129,6 @@ const TaskListScreen: React.FC = () => {
     </View>
   );
 
-  const getItemLayout = (_: any, index: number) => ({
-    length: ITEM_HEIGHT + theme.spacing.xs * 2,
-    offset: (ITEM_HEIGHT + theme.spacing.xs * 2) * index,
-    index,
-  });
 
   if (loading && tasks.length === 0) {
     return (
@@ -155,29 +150,24 @@ const TaskListScreen: React.FC = () => {
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={renderEmptyState}
         refreshControl={
-          <RefreshControl
+          <CustomRefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor={theme.colors.primary}
           />
         }
-        getItemLayout={getItemLayout}
-        removeClippedSubviews={true}
+        removeClippedSubviews={false}
         maxToRenderPerBatch={10}
         windowSize={10}
         initialNumToRender={8}
-        itemLayoutAnimation={Layout.springify()}
+        scrollEnabled={true}
+        nestedScrollEnabled={true}
       />
 
-      <Animated.View style={[styles.fab, fabAnimatedStyle]}>
-        <TouchableOpacity
-          style={styles.fabButton}
-          onPress={() => setIsAddModalVisible(true)}
-          activeOpacity={0.8}
-        >
-          <Ionicons name="add" size={28} color="white" />
-        </TouchableOpacity>
-      </Animated.View>
+      <AnimatedFAB
+        onPress={() => setIsAddModalVisible(true)}
+        icon="add"
+        visible={true}
+      />
 
       <AddTaskModal
         visible={isAddModalVisible}
@@ -242,6 +232,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingTop: 100,
+    minHeight: 400,
   },
   emptyTitle: {
     fontSize: 20,

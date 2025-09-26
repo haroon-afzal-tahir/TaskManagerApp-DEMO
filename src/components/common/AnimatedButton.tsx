@@ -12,6 +12,7 @@ import Animated, {
   useAnimatedStyle,
   withTiming,
   withSpring,
+  withSequence,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { theme } from '../../styles/theme';
@@ -53,10 +54,16 @@ const AnimatedButton: React.FC<AnimatedButtonProps> = ({
 
   const handlePressOut = () => {
     'worklet';
-    scale.value = withSpring(1, {
-      damping: 15,
-      stiffness: 400,
-    });
+    scale.value = withSequence(
+      withSpring(1.02, {
+        damping: 12,
+        stiffness: 300,
+      }),
+      withSpring(1, {
+        damping: 15,
+        stiffness: 200,
+      })
+    );
   };
 
   const handlePress = async () => {

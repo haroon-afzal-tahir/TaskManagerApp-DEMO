@@ -42,28 +42,28 @@ const SplashScreen: React.FC = () => {
     );
 
     logoOpacity.value = withTiming(1, {
-      duration: 600,
+      duration: 400,
       easing: Easing.out(Easing.ease),
     });
 
     logoRotation.value = withSequence(
-      withTiming(360, { duration: 800, easing: Easing.out(Easing.cubic) }),
+      withTiming(360, { duration: 500, easing: Easing.out(Easing.cubic) }),
       withTiming(0, { duration: 0 })
     );
 
     // Title and subtitle animations
     titleOpacity.value = withDelay(
-      400,
+      300,
       withTiming(1, {
-        duration: 600,
+        duration: 400,
         easing: Easing.out(Easing.ease),
       })
     );
 
     subtitleOpacity.value = withDelay(
-      600,
+      400,
       withTiming(1, {
-        duration: 600,
+        duration: 400,
         easing: Easing.out(Easing.ease),
       })
     );
@@ -71,7 +71,7 @@ const SplashScreen: React.FC = () => {
     // Navigate to main screen after animation
     setTimeout(() => {
       navigation.replace('TaskList');
-    }, 2500);
+    }, 1800);
   };
 
   const logoAnimatedStyle = useAnimatedStyle(() => {

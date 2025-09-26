@@ -32,6 +32,7 @@ interface AddTaskModalProps {
   onClose: () => void;
   onSubmit: (task: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) => void;
   task?: Task;
+  taskId?: string;
 }
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
@@ -60,10 +61,10 @@ const AddTaskModal: React.FC<AddTaskModalProps> = ({
   useEffect(() => {
     if (visible) {
       formScale.value = withSpring(1, {
-        damping: 15,
-        stiffness: 150,
+        damping: 12,
+        stiffness: 250,
       });
-      formOpacity.value = withTiming(1, { duration: 300 });
+      formOpacity.value = withTiming(1, { duration: 200 });
     } else {
       // Reset form when modal closes
       setTimeout(() => {
@@ -72,7 +73,7 @@ const AddTaskModal: React.FC<AddTaskModalProps> = ({
         setPriority('medium');
         setDueDate(undefined);
         setErrors({});
-      }, 300);
+      }, 200);
     }
   }, [visible]);
 

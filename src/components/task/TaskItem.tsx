@@ -6,13 +6,10 @@ import Animated, {
   withTiming,
   withSpring,
   withDelay,
-  FadeInRight,
-  Layout,
-  SlideOutLeft,
+  withSequence,
   interpolate,
-  runOnJS,
 } from 'react-native-reanimated';
-import { GestureDetector } from 'react-native-gesture-handler';
+import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import { Ionicons } from '@expo/vector-icons';
 import { Task } from '../../types';
 import { theme } from '../../styles/theme';
@@ -41,7 +38,7 @@ const TaskItem: React.FC<TaskItemProps> = ({
   const taskOpacity = useSharedValue(0);
   const itemScale = useSharedValue(0.8);
 
-  const { gesture, translateX, opacity } = useSwipeGesture({
+  const { gesture, translateX, opacity, itemHeight } = useSwipeGesture({
     onSwipeLeft: () => onDelete(task.id),
     itemWidth: 350,
   });
@@ -49,30 +46,42 @@ const TaskItem: React.FC<TaskItemProps> = ({
   useEffect(() => {
     taskOpacity.value = withDelay(
       index * STAGGER_DELAY,
-      withTiming(1, { duration: 300 })
+      withTiming(1, { duration: 250 })
     );
     itemScale.value = withDelay(
       index * STAGGER_DELAY,
-      withSpring(1, {
-        damping: 12,
-        stiffness: 150,
-      })
+      withSequence(
+        withSpring(0.9, {
+          damping: 12,
+          stiffness: 300,
+        }),
+        withSpring(1, {
+          damping: 15,
+          stiffness: 250,
+        })
+      )
     );
   }, []);
 
   useEffect(() => {
     checkScale.value = withSpring(task.completed ? 1 : 0, {
-      damping: 15,
-      stiffness: 200,
+      damping: 12,
+      stiffness: 300,
     });
   }, [task.completed]);
 
   const handleToggle = async () => {
     await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    checkScale.value = withSpring(!task.completed ? 1 : 0, {
-      damping: 12,
-      stiffness: 200,
-    });
+    checkScale.value = withSequence(
+      withSpring(!task.completed ? 1.2 : 0, {
+        damping: 10,
+        stiffness: 400,
+      }),
+      withSpring(!task.completed ? 1 : 0, {
+        damping: 15,
+        stiffness: 300,
+      })
+    );
     onToggle(task.id);
   };
 
@@ -107,6 +116,7 @@ const TaskItem: React.FC<TaskItemProps> = ({
   const containerAnimatedStyle = useAnimatedStyle(() => {
     return {
       opacity: taskOpacity.value * opacity.value,
+      height: itemHeight.value === 0 ? 0 : undefined,
       transform: [
         { translateX: translateX.value },
         { scale: itemScale.value },
@@ -127,8 +137,14 @@ const TaskItem: React.FC<TaskItemProps> = ({
       [-200, -100, 0],
       [1, 0.5, 0]
     );
+    const deleteScale = interpolate(
+      translateX.value,
+      [-200, -100, 0],
+      [1.2, 1, 0.8]
+    );
     return {
       opacity: deleteOpacity,
+      transform: [{ scale: deleteScale }],
     };
   });
 

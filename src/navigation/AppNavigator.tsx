@@ -11,8 +11,8 @@ import TaskDetailScreen from '../screens/TaskDetailScreen';
 export type RootStackParamList = {
   Splash: undefined;
   TaskList: undefined;
-  TaskDetail: { task: Task };
-  AddTask: { task?: Task };
+  TaskDetail: { taskId: string };
+  AddTask: { taskId?: string };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -25,17 +25,24 @@ export default function AppNavigator() {
         screenOptions={{
           headerShown: false,
           animation: 'slide_from_right',
+          animationDuration: 200,
         }}
       >
         <Stack.Screen
           name="Splash"
           component={SplashScreen}
-          options={{ animation: 'fade' }}
+          options={{
+            animation: 'fade',
+            animationDuration: 300,
+          }}
         />
         <Stack.Screen
           name="TaskList"
           component={TaskListScreen}
-          options={{ animation: 'fade' }}
+          options={{
+            animation: 'fade_from_bottom',
+            animationDuration: 250,
+          }}
         />
         <Stack.Screen
           name="TaskDetail"
@@ -43,6 +50,9 @@ export default function AppNavigator() {
           options={{
             animation: 'slide_from_bottom',
             presentation: 'modal',
+            animationDuration: 250,
+            gestureEnabled: true,
+            gestureDirection: 'vertical',
           }}
         />
       </Stack.Navigator>

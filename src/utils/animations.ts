@@ -10,14 +10,14 @@ import {
 
 export const animationConfig = {
   timing: {
-    fast: { duration: 150, easing: Easing.out(Easing.ease) },
-    normal: { duration: 300, easing: Easing.inOut(Easing.ease) },
-    slow: { duration: 500, easing: Easing.inOut(Easing.ease) },
+    fast: { duration: 100, easing: Easing.out(Easing.ease) },
+    normal: { duration: 200, easing: Easing.inOut(Easing.ease) },
+    slow: { duration: 300, easing: Easing.inOut(Easing.ease) },
   },
   spring: {
-    gentle: { damping: 15, stiffness: 150 },
-    bouncy: { damping: 10, stiffness: 200 },
-    stiff: { damping: 20, stiffness: 300 },
+    gentle: { damping: 12, stiffness: 250 },
+    bouncy: { damping: 8, stiffness: 300 },
+    stiff: { damping: 15, stiffness: 400 },
   },
 };
 

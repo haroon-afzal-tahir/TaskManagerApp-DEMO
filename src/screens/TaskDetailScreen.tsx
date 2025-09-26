@@ -6,8 +6,8 @@ import {
   ScrollView,
   TouchableOpacity,
   Alert,
-  SafeAreaView,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -23,6 +23,7 @@ import { RootStackParamList } from '../navigation/AppNavigator';
 import { theme } from '../styles/theme';
 import { useTaskManager } from '../hooks/useTaskManager';
 import AnimatedButton from '../components/common/AnimatedButton';
+import LoadingSpinner from '../components/common/LoadingSpinner';
 import AddTaskModal from './AddTaskModal';
 import * as Haptics from 'expo-haptics';
 
@@ -30,33 +31,62 @@ type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'TaskDetail'
 type RoutePropType = RouteProp<RootStackParamList, 'TaskDetail'>;
 
 const TaskDetailScreen: React.FC = () => {
-  const navigation = useNavigation<NavigationProp>();
+  // Get route params first
   const route = useRoute<RoutePropType>();
-  const { task } = route.params;
-  const { toggleTask, deleteTask, updateTask, tasks } = useTaskManager();
+  const { taskId } = route.params;
 
-  // Find the current task from store
-  const currentTask = tasks.find(t => t.id === task.id) || task;
+  // Then get navigation and task manager
+  const navigation = useNavigation<NavigationProp>();
+  const taskManager = useTaskManager();
 
+  // Destructure after getting task manager
+  const { toggleTask, deleteTask, updateTask, tasks } = taskManager;
+  const currentTask = tasks.find(t => t.id === taskId);
+
+  // All state hooks together
   const [isEditModalVisible, setIsEditModalVisible] = useState(false);
+
+  // All shared values together
   const contentScale = useSharedValue(0.9);
   const contentOpacity = useSharedValue(0);
-  const checkScale = useSharedValue(currentTask.completed ? 1 : 0);
+  const checkScale = useSharedValue(currentTask?.completed ? 1 : 0);
 
+  // Single navigation effect
   useEffect(() => {
-    contentScale.value = withSpring(1, {
-      damping: 15,
-      stiffness: 150,
-    });
-    contentOpacity.value = withTiming(1, { duration: 300 });
-  }, []);
+    if (!currentTask && tasks.length > 0) {
+      const timer = setTimeout(() => {
+        navigation.replace('TaskList');
+      }, 50);
+      return () => clearTimeout(timer);
+    }
+  }, [currentTask, tasks.length, navigation]);
 
+  // Animation effects together
   useEffect(() => {
-    checkScale.value = withSpring(currentTask.completed ? 1 : 0, {
-      damping: 15,
-      stiffness: 200,
-    });
-  }, [currentTask.completed]);
+    if (currentTask) {
+      contentScale.value = withSpring(1, {
+        damping: 15,
+        stiffness: 150,
+      });
+      contentOpacity.value = withTiming(1, { duration: 300 });
+      checkScale.value = withSpring(currentTask.completed ? 1 : 0, {
+        damping: 15,
+        stiffness: 200,
+      });
+    }
+  }, [currentTask, contentScale, contentOpacity, checkScale]);
+
+  // Early return only after all hooks are called
+  if (!currentTask) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.loadingContainer}>
+          <LoadingSpinner />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
 
   const handleToggleComplete = async () => {
     await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -76,8 +106,12 @@ const TaskDetailScreen: React.FC = () => {
             await Haptics.notificationAsync(
               Haptics.NotificationFeedbackType.Success
             );
-            await deleteTask(currentTask.id);
-            navigation.goBack();
+            // Navigate back immediately
+            navigation.replace('TaskList');
+            // Delete after navigation
+            setTimeout(async () => {
+              await deleteTask(currentTask.id);
+            }, 50);
           },
         },
       ]
@@ -325,6 +359,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: theme.colors.background,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   header: {
     flexDirection: 'row',

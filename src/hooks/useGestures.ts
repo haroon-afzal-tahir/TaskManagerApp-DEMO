@@ -35,13 +35,19 @@ export const useSwipeGesture = ({
   }, []);
 
   const gesture = Gesture.Pan()
+    .activeOffsetX([-15, 15]) // Require more horizontal movement to activate
+    .failOffsetY([-10, 10]) // Fail if vertical movement is significant
+    .minDistance(10) // Require minimum distance before activation
     .onUpdate((event: GestureUpdateEvent<PanGestureHandlerEventPayload>) => {
       'worklet';
-      translateX.value = event.translationX;
+      // Only respond to primarily horizontal gestures
+      if (Math.abs(event.translationX) > Math.abs(event.translationY)) {
+        translateX.value = event.translationX;
 
-      // Visual feedback when approaching threshold
-      if (Math.abs(event.translationX) > itemWidth * threshold * 0.8) {
-        runOnJS(triggerHaptic)();
+        // Visual feedback when approaching threshold
+        if (Math.abs(event.translationX) > itemWidth * threshold * 0.8) {
+          runOnJS(triggerHaptic)();
+        }
       }
     })
     .onEnd(() => {
@@ -51,23 +57,23 @@ export const useSwipeGesture = ({
 
       if (shouldSwipeLeft && onSwipeLeft) {
         // Animate out to the left
-        translateX.value = withTiming(-itemWidth * 1.5, { duration: 200 });
-        opacity.value = withTiming(0, { duration: 200 });
-        itemHeight.value = withTiming(0, { duration: 200 }, () => {
+        translateX.value = withTiming(-itemWidth * 1.5, { duration: 150 });
+        opacity.value = withTiming(0, { duration: 150 });
+        itemHeight.value = withTiming(0, { duration: 150 }, () => {
           runOnJS(onSwipeLeft)();
         });
       } else if (shouldSwipeRight && onSwipeRight) {
         // Animate out to the right
-        translateX.value = withTiming(itemWidth * 1.5, { duration: 200 });
-        opacity.value = withTiming(0, { duration: 200 });
-        itemHeight.value = withTiming(0, { duration: 200 }, () => {
+        translateX.value = withTiming(itemWidth * 1.5, { duration: 150 });
+        opacity.value = withTiming(0, { duration: 150 });
+        itemHeight.value = withTiming(0, { duration: 150 }, () => {
           runOnJS(onSwipeRight)();
         });
       } else {
         // Spring back to original position
         translateX.value = withSpring(0, {
-          damping: 20,
-          stiffness: 200,
+          damping: 15,
+          stiffness: 300,
         });
       }
     });
